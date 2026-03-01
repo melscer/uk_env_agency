@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: env_agency
+    description: "Source data for the Environmental Agency pipeline"
+    schema: main # default for duckdb
+    tables:
+      - name: raw_stations
+        description: "Raw data for stations measuring river level data and other measures relevant for flood risk analysis.
+        Each station measures multiple parameters, and has therefore a 1:N relationship to raw_measures.
+        Note: the foreign key to raw_measures is an url, so the measure_id field needs to be stripped. 
+        Full docs at: https://environment.data.gov.uk/flood-monitoring/doc/reference"
+      - name: raw_measures
+        description: "Raw data for measures of various parameters, such as water level, flow, etc. for each station. Measures is in a 1:N relationship with raw_readings.
+        Full docs at: https://environment.data.gov.uk/flood-monitoring/doc/reference"
+      - name: raw_readings
+        description: "Raw data for readings of each measure. Readings are updated every 15 minutes.
+        Full docs at: https://environment.data.gov.uk/flood-monitoring/doc/reference"
+        loaded_at_field: _latest_reading_at
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
